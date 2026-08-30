@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "campus-agent"
+version = "0.1.0"
+authors = [{ name = "Wu Junyang" }]
+description = "LLM powered campus intelligent agent with tool calling"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "httpx>=0.24",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0",
+    # RAG 向量检索
+    "faiss-cpu>=1.7.4",
+    "sentence-transformers>=2.2.0",
+    # 文档解析
+    "pypdf>=3.0",
+    "python-docx>=1.0",
+    # 对话记忆存储
+    "pymysql>=1.0.2",
+    # FastAPI 服务化
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-asyncio>=0.23",
+    "black>=24.0",
+    "isort>=5.12",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.black]
+line-length = 120
+target-version = ["py310"]
+
+[tool.isort]
+profile = "black"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = ["src"]

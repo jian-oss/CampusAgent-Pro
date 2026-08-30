@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusAgent 在线演示</title>
+<style>
+  body { margin:0; font-family:'Segoe UI',Arial,sans-serif; background:#f0f2f5; }
+  .app { max-width:720px; margin:0 auto; display:flex; flex-direction:column; height:100vh; }
+  header { background:#4a6cf7; color:#fff; padding:14px 20px; text-align:center; font-size:18px; font-weight:600; }
+  header small { display:block; font-weight:400; opacity:.85; font-size:12px; margin-top:4px; }
+  #msgs { flex:1; overflow-y:auto; padding:16px; }
+  .row { display:flex; margin-bottom:12px; }
+  .row.user { justify-content:flex-end; }
+  .bubble { max-width:75%; padding:10px 14px; border-radius:12px; font-size:14px; line-height:1.6; white-space:pre-wrap; word-break:break-word; }
+  .user .bubble { background:#4a6cf7; color:#fff; border-bottom-right-radius:4px; }
+  .bot .bubble { background:#fff; color:#333; border:1px solid #e3e6eb; border-bottom-left-radius:4px; }
+  .typing { color:#999; font-size:13px; }
+  .inputbar { display:flex; gap:8px; padding:12px 16px; background:#fff; border-top:1px solid #e3e6eb; }
+  #inp { flex:1; padding:10px 12px; border:1px solid #d0d5de; border-radius:8px; font-size:14px; outline:none; }
+  #inp:focus { border-color:#4a6cf7; }
+  #btn { padding:10px 22px; background:#4a6cf7; color:#fff; border:none; border-radius:8px; font-size:14px; cursor:pointer; }
+  #btn:hover { background:#3b5bd9; }
+  #btn:disabled { background:#a9b8f5; cursor:not-allowed; }
+  .tips { font-size:12px; color:#888; padding:0 16px 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>🏫 CampusAgent 校园智能助手
+    <small>试试：查课表 / 查政策 / 随便聊天</small>
+  </header>
+  <div id="msgs"></div>
+  <div class="tips">💡 可直接输入：<b>高一（五）班早上有什么课</b> 或 <b>奖学金申请流程是什么</b></div>
+  <div class="inputbar">
+    <input id="inp" placeholder="输入你的问题，按回车发送…">
+    <button id="btn">发送</button>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const sessionId = 'web_demo';
+const msgs = $('msgs'), inp = $('inp'), btn = $('btn');
+
+function addRow(role, text) {
+  const div = document.createElement('div');
+  div.className = 'row ' + role;
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  b.textContent = text;
+  div.appendChild(b);
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addTyping() {
+  const div = document.createElement('div');
+  div.className = 'row bot';
+  div.id = 'typing';
+  const b = document.createElement('div');
+  b.className = 'bubble typing';
+  b.textContent = '思考中…';
+  div.appendChild(b);
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping(){ const t = $('typing'); if(t) t.remove(); }
+
+async function send() {
+  const msg = inp.value.trim();
+  if (!msg) return;
+  addRow('user', msg);
+  inp.value = '';
+  btn.disabled = true;
+  addTyping();
+  try {
+    const res = await fetch('/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg, session_id: sessionId })
+    });
+    const data = await res.json();
+    removeTyping();
+    if (!res.ok) addRow('bot', '❌ 出错了：' + (data.detail || res.status));
+    else addRow('bot', data.reply);
+  } catch (e) {
+    removeTyping();
+    addRow('bot', '❌ 请求失败，请确认服务已启动。');
+  } finally { btn.disabled = false; inp.focus(); }
+}
+
+btn.onclick = send;
+inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+addRow('bot', '你好！我是校园助手 😊\n可以问我课表、成绩、校园政策等问题，开始吧！');
+inp.focus();
+</script>
+</body>
+</html>

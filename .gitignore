@@ -1,0 +1,63 @@
+# ================= 环境密钥（禁止提交！） =================
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.*
+
+# ================= Python =================
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ================= 虚拟环境 =================
+venv/
+.venv/
+env/
+ENV/
+
+# ================= 测试与工具缓存 =================
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ================= IDE =================
+.idea/
+*.swp
+*.swo
+*.swn
+.vscode/*.local
+
+# ================= 日志 =================
+logs/
+*.log
+*.log.*
+
+# ================= 运行时数据（体积大 / 可再生，不入库） =================
+# FAISS 索引与知识库缓存
+faiss_index.index
+faiss_index.index.meta.json
+*.faiss
+kb_store26/
+store/
+src/campus_agent/kb_store/
+src/campus_agent/kb_store26/
+src/campus_agent/vector_store/store/
+docs.json
+
+# 本地 embedding 模型（从 HF 重新下载即可，默认走 hf-mirror）
+src/campus_agent/vector_store/models/
+
+# ================= 临时文件 / 系统文件 =================
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
