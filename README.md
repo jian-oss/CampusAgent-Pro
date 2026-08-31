@@ -4,13 +4,14 @@
 > 基于 **DeepSeek 大模型 + RAG 混合检索 + Reflection 反思 + Planning 规划 + MySQL 多轮记忆**，通过 **FastAPI** 对外提供 Web 服务。
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/FastAPI-0.110-009688?logo=fastapi&logoColor=white" alt="FastAPI">
-  <img src="https://img.shields.io/badge/FAISS-1.7-0B5394" alt="FAISS">
-  <img src="https://img.shields.io/badge/MySQL-pymysql-4479A1?logo=mysql&logoColor=white" alt="MySQL">
-  <img src="https://img.shields.io/badge/DeepSeek-LLM-4D6BFE" alt="DeepSeek">
-  <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white&style=for-the-badge" alt="Python">
+  <img src="https://img.shields.io/badge/FastAPI-0.110-009688?logo=fastapi&logoColor=white&style=for-the-badge" alt="FastAPI">
+  <img src="https://img.shields.io/badge/FAISS-1.7-0B5394?style=for-the-badge" alt="FAISS">
+  <img src="https://img.shields.io/badge/MySQL-pymysql-4479A1?logo=mysql&logoColor=white&style=for-the-badge" alt="MySQL">
+  <img src="https://img.shields.io/badge/DeepSeek-LLM-4D6BFE?style=for-the-badge" alt="DeepSeek">
+  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License">
 </p>
+
 
 ---
 
@@ -19,7 +20,7 @@
 - [1. 项目简介](#1-项目简介)
 - [2. 功能特性](#2-功能特性)
 - [3. 技术栈](#3-技术栈)
-- [4. 项目架构](#4-项目架构)
+- [4. 系统整体工作流程与界面截图](#4-系统整体工作流程与界面截图)
 - [5. 核心实现解析（自研）](#5-核心实现解析自研)
 - [6. 本地运行步骤](#6-本地运行步骤)
 - [7. 接口文档](#7-接口文档)
@@ -72,11 +73,11 @@ CampusAgent 是一个面向校园场景的 **LLM 工具调用 + RAG 知识库问
 | 文档解析 | pypdf / python-docx | txt / pdf / docx 知识库读取 |
 | 测试 | pytest + pytest-asyncio | 离线测试（fake embedding，不联网） |
 
-## 系统整体工作流程
+
+## 4. 系统整体工作流程与界面截图
 ![CampusAgent系统流程图](image/mermaid.png)
 
 > 图：CampusAgent校园问答系统整体工作流程图
-
 
 ## 系统界面截图
 ![系统界面截图](image/xiaoguotu.png)
@@ -93,7 +94,7 @@ CampusAgent 是一个面向校园场景的 **LLM 工具调用 + RAG 知识库问
 
 **目录结构**
 
-```
+```text
 CampusAgent/
 ├── app.py                        # FastAPI 服务入口（/chat、会话管理、健康检查）
 ├── main.py                       # 命令行演示入口
@@ -226,12 +227,13 @@ mysql -uroot -p < schema.sql
 
 启动后 Swagger 文档位于 http://127.0.0.1:8000/docs
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| POST | `/chat` | 发送消息 `{"message": "...", "session_id": "stu_1001"}` |
-| GET | `/sessions/{session_id}/history` | 查询某会话完整历史 |
-| DELETE | `/sessions/{session_id}` | 删除某会话 |
-| GET | `/health` | 健康检查 |
+| 方法   | 路径                              | 说明                                                 |
+| ------ | --------------------------------- | ---------------------------------------------------- |
+| POST   | `/chat`                           | 发送消息 `{"message": "...", "session_id": "stu_1001"}` |
+| GET    | `/sessions/{session_id}/history`  | 查询某会话完整历史                                   |
+| DELETE | `/sessions/{session_id}`          | 删除某会话                                           |
+| GET    | `/health`                         | 健康检查                                             |
+
 
 ```bash
 curl -X POST http://127.0.0.1:8000/chat \
@@ -259,7 +261,7 @@ curl -X POST http://127.0.0.1:8000/chat \
 
 ## 9. 项目不足 & 未来改进方向
 
-### 9.1 当前不足（诚实盘点）
+### 9.1 当前不足
 
 1. **检索精度**：FlatL2 全量扫描，语料上万后检索变慢；缺少 Rerank 重排环节；
 2. **工具能力**：课表 / 成绩目前是 mock 数据，未对接真实教务系统；
@@ -268,31 +270,32 @@ curl -X POST http://127.0.0.1:8000/chat \
 5. **评测**：人工标注集较小，缺少自动化评测脚本与指标报告；
 6. **部署**：模型与索引在进程内加载，多 worker 会重复占用内存。
 
-### 9.2 未来改进方向（正式落地工程视角）
+### 9.2 未来改进方向
+| 方向         | 具体做法                                                                 |
+| ------------ | ------------------------------------------------------------------------ |
+| 检索升级     | 换 HNSW / IVF 索引 + 更强中文模型（bge‑m3）+ Rerank 重排（bge‑reranker） |
+| 双路召回     | BM25（jieba 分词）与向量双路召回，再做分数归一化融合                     |
+| 对话升级     | 长对话做摘要压缩（Map‑Reduce 记忆），支持多轮工具状态机                  |
+| 工具生态     | 接入真实教务 / 一卡通 API，工具层 OpenAPI 规范 + 鉴权                     |
+| 服务化       | Docker Compose 一键部署、Nginx 反代、JWT 鉴权、限流、Prometheus 监控     |
+| 评测自动化   | 构建 QA 评测集 + RAGAS 指标（faithfulness / context recall），接入 CI     |
+| 能力隔离     | 拆分独立 embedding 服务 / 向量库服务，支持多项目复用                      |
 
-| 方向 | 具体做法 |
-| --- | --- |
-| 检索升级 | 换 HNSW / IVF 索引 + 更强中文模型（bge-m3）+ Rerank 重排（bge-reranker） |
-| 双路召回 | BM25（jieba 分词）与向量双路召回，再做分数归一化融合 |
-| 对话升级 | 长对话做摘要压缩（Map-Reduce 记忆），支持多轮工具状态机 |
-| 工具生态 | 接入真实教务 / 一卡通 API，工具层 OpenAPI 规范 + 鉴权 |
-| 服务化 | Docker Compose 一键部署、Nginx 反代、JWT 鉴权、限流、Prometheus 监控 |
-| 评测自动化 | 构建 QA 评测集 + RAGAS 指标（faithfulness / context recall），接入 CI |
-| 能力隔离 | 拆分独立 embedding 服务 / 向量库服务，支持多项目复用 |
 
-### 9.3 关于 LangChain 重构的思考（前后对比）
+### 9.3 关于 LangChain 重构的思考
 
-| 维度 | 当前手写实现 | 用 LangChain / LangGraph 重构后 |
-| --- | --- | --- |
-| 学习价值 | 从零搭建，每个环节亲手实现，理解最透彻 | 更高，但底层细节被框架“包了一层” |
-| 开发效率 | 中等，Debug 完全可控 | 高，Retriever / BufferMemory 等现成组件多 |
-| 工具调用 | 自研 JSON 工具协议 | `@tool` 装饰器 + Function Calling 协议标准化 |
-| 记忆 | 自研 MySQL 窗口 + 降级 | `ConversationBufferWindowMemory` 等现成方案 |
-| 链路表达 | 手写 for / while 循环 | LangGraph 图结构，可视化 + 状态机 |
-| 依赖与升级 | 依赖少、可控 | 框架升级可能带来 Breaking Change |
-| 适合场景 | 教学 / 面试 / 小规模自用 | 复杂生产 Agent（多分支、Human-in-the-loop） |
+| 维度         | 当前手写实现                                   | 用 LangChain / LangGraph 重构后                              |
+| ------------ | ---------------------------------------------- | ----------------------------------------------------------- |
+| 学习价值     | 从零搭建，每个环节亲手实现，理解最透彻         | 更高，但底层细节被框架“包了一层”                             |
+| 开发效率     | 中等，Debug 完全可控                           | 高，Retriever / BufferMemory 等现成组件多                    |
+| 工具调用     | 自研 JSON 工具协议                             | `@tool` 装饰器 + Function Calling 协议标准化                 |
+| 记忆         | 自研 MySQL 窗口 + 降级                         | `ConversationBufferWindowMemory` 等现成方案                  |
+| 链路表达     | 手写 for / while 循环                          | LangGraph 图结构，可视化 + 状态机                            |
+| 依赖与升级   | 依赖少、可控                                   | 框架升级可能带来 Breaking Change                             |
+| 适合场景     | 教学 / 面试 / 小规模自用                       | 复杂生产 Agent（多分支、Human‑in‑the‑loop）                  |
 
-**结论**：当前规模下手写实现更透明、更可控，也更能体现原理功底；随着 Agent 复杂度上升（多分支、人工审批、流式交互），迁移到 LangChain / LangGraph 能显著降低维护成本。下一步会先把**重排、评测自动化、服务化**补齐，再在复杂场景引入 LangGraph。
+
+**结论**：当前规模下手写实现更透明、更可控，也更能体现原理功底；随着 Agent 复杂度上升（多分支、人工审批、流式交互），迁移到 LangChain / LangGraph 能显著降低维护成本。下一步会先把**重排、评测自动化、服务化**补上，再在复杂场景引入 LangGraph。
 
 **学习不止步**：这个项目从“一个最简单的 `/chat` 接口”长成现在这样，是一步步被 AI 助手引导、review、重构出来的。学到的不仅是代码，更是「先跑通 → 再问为什么 → 再想怎么改更健壮」的方法论。后续会继续深耕 RAG（长文档、多跳问答）、Agent 可观测性与评测体系，把这条路走扎实。
 
@@ -307,10 +310,9 @@ curl -X POST http://127.0.0.1:8000/chat \
 - ✅ Planning 任务规划与 Reflection 反思的提示词工程；
 - ✅ MySQL 多轮记忆 + 内存降级 + “内部消息不落库”机制；
 - ✅ FastAPI 服务层与 Pydantic 校验。
-
 **哪些用了开源库**：FAISS、sentence-transformers、pypdf、python-docx、pymysql、FastAPI、pydantic——这些是“轮子”，直接用；而 **拼装这些轮子的 Agent 逻辑全部是自己写的**。
 
-**学习过程（真实经历）**：我先写了最简单能跑通的版本（单文件、一条 `/chat` 接口、纯关键词匹配），然后让 AI 助手逐段 review，追问“哪里可以改进、为什么、改完健壮性如何”，再根据建议逐步拆分模块、补异常处理、加反思与记忆。项目里的注释记录了大量“为什么这样做”的思考，方便复盘与面试讲解。
+**学习过程（真实经历）**：我先写了最简单能跑通的版本（单文件、一条 `/chat` 接口、纯关键词匹配），然后让 AI 助手逐段 review，追问“哪里可以改进、为什么、改完健壮性如何”，再根据建议逐步拆分模块、补上异常处理、加反思与记忆。项目里的注释记录了大量“为什么这样做”的思考，方便复盘与面试讲解。
 
 ## 11. 安全与隐私
 
@@ -324,6 +326,7 @@ curl -X POST http://127.0.0.1:8000/chat \
 ```bash
 python -m pytest tests -v
 ```
+
 
 - 12 个用例全部离线运行：用 fake embedding 替换真实模型，不联网、不下载模型，可直接在 CI 中执行；
 - 覆盖：单例懒加载、单文件 / 目录构建、切块统计、保存加载往返、模型兼容性校验、Top-K 检索、空库 / 脏数据 / 非法参数等边界。
