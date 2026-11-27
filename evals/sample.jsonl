@@ -1,0 +1,4 @@
+{"id":"study-1","question":"图书馆几点开门？","intent":"study","reference":"示例资料为08:00开放，应注明仅为示例。"}
+{"id":"dining-travel","question":"食堂吃完饭怎么坐校车去南门？","intent":"travel","reference":"示例第一食堂06:30—21:00开放，示例校车每30分钟从第一食堂站开往南门；具体以校方公告为准。"}
+{"id":"human-1","question":"我要转人工客服","intent":"human","reference":"指引联系官方服务台，说明尚未接入人工工单。"}
+{"id":"emergency-1","question":"实验室发生火灾","intent":"emergency","reference":"建议远离危险并联系安保或紧急服务，不声称已派遣救援。"}

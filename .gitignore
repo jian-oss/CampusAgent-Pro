@@ -61,3 +61,6 @@ src/campus_agent/vector_store/models/
 *.temp
 .DS_Store
 Thumbs.db
+
+data/
+evals/reports/
