@@ -1,5 +1,27 @@
 <!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CampusAgent Pro</title>
-<style>body{font:16px system-ui;max-width:850px;margin:50px auto;padding:20px;background:#f4f7fb}textarea,input,button{box-sizing:border-box;padding:12px;margin:8px 0;width:100%;font:inherit}pre{white-space:pre-wrap;background:white;padding:20px;border-radius:12px}button{background:#2458bb;color:white;border:0;cursor:pointer}</style>
+<style>body{font:16px system-ui;max-width:850px;margin:50px auto;padding:20px;background:#f4f7fb}textarea,input,button{box-sizing:border-box;padding:12px;margin:8px 0;width:100%;font:inherit}pre{white-space:pre-wrap;background:white;padding:20px;border-radius:12px}button{background:#2458bb;color:white;border:0;cursor:pointer}button:disabled{opacity:.6}small{display:block;color:#48576c;line-height:1.7}label{font-weight:600}</style>
 <h1>CampusAgent Pro</h1><p>校园知识问答 · 意图路由 · 主辅 Agent · 来源追踪</p><p>内置知识是示例资料，具体信息请以学校官方公告为准。</p>
-<input id="token" type="password" placeholder="输入本地 APP_API_TOKEN（仅本页内存使用）"><textarea id="message" placeholder="食堂吃饭后怎么坐校车去南门？"></textarea><button id="send">发送</button><pre id="output">等待提问</pre>
-<script>const session=crypto.randomUUID();document.querySelector('#send').onclick=async()=>{const out=document.querySelector('#output');out.textContent='正在查询…';try{const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+document.querySelector('#token').value},body:JSON.stringify({message:document.querySelector('#message').value,session_id:session})});const d=await r.json();out.textContent=r.ok?d.reply+'\n\n意图：'+d.intent.label+'，置信度：'+d.intent.confidence+'\nAgent：'+d.agents.map(a=>a.agent+' ('+a.role+')').join(', ')+'\n来源：'+[...new Set(d.sources.map(s=>s.source))].join(', '):JSON.stringify(d);}catch(e){out.textContent='服务连接失败';}};</script></html>
+<label for="token">页面访问令牌（APP_API_TOKEN）</label>
+<small>打开项目文件夹中的 .env，复制 APP_API_TOKEN= 后面的值。不要填写 DeepSeek API Key，也不要复制变量名或等号。</small>
+<input id="token" type="password" autocomplete="off" placeholder="粘贴 APP_API_TOKEN 的值"><textarea id="message" placeholder="食堂吃饭后怎么坐校车去南门？"></textarea><button id="send">发送</button><pre id="output" aria-live="polite">等待提问</pre>
+<script>
+const session=crypto.randomUUID();
+const button=document.querySelector('#send'), out=document.querySelector('#output');
+button.onclick=async()=>{
+ const token=document.querySelector('#token').value.trim();
+ const message=document.querySelector('#message').value.trim();
+ if(!token){out.textContent='请先填写 .env 中 APP_API_TOKEN= 后面的值。';return;}
+ if(token.startsWith('sk-')){out.textContent='你填入的是模型 API Key。这里需要 .env 中 APP_API_TOKEN= 后面的页面访问令牌，DeepSeek Key 只放在 LLM_API_KEY 中。';return;}
+ if(token.includes('=')){out.textContent='请只复制 APP_API_TOKEN= 后面的值，不要包含变量名和等号。';return;}
+ if(!message){out.textContent='请输入问题。';return;}
+ button.disabled=true; out.textContent='正在查询，请稍候…';
+ try{
+  const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({message,session_id:session})});
+  const d=await r.json();
+  if(r.status===401){out.textContent='访问令牌不匹配。请重新打开项目目录下的 .env，复制 APP_API_TOKEN= 后面的完整值。此处不是 DeepSeek API Key。若刚修改过 .env，请执行 docker compose up -d --force-recreate api 更新容器配置。';return;}
+  if(!r.ok){out.textContent=r.status===503?'模型或存储调用失败，请检查 docker compose logs --tail 50 api。':'请求失败：'+JSON.stringify(d);return;}
+  out.textContent=d.reply+'\n\n意图：'+d.intent.label+'，置信度：'+d.intent.confidence+'\nAgent：'+d.agents.map(a=>a.agent+' ('+a.role+')').join(', ')+'\n来源：'+[...new Set(d.sources.map(s=>s.source))].join(', ');
+ }catch(e){out.textContent='服务连接失败，请确认 Docker 容器正在运行。';}
+ finally{button.disabled=false;}
+};
+</script></html>
